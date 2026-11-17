@@ -1,0 +1,1 @@
+"""Nonprofit verification delivery example."""

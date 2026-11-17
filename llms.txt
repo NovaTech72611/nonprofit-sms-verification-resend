@@ -1,0 +1,19 @@
+# nonprofit-sms-verification-resend
+
+> Python example that resends a stuck nonprofit verification code and reports its delivery state.
+
+## What this repository proves
+
+User outcome: A typed state decision for resending a stuck nonprofit code and exposing its refreshed delivery state.
+Use case: nonprofit-verification-delivery
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: python
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `infrai.sms.resend`
+
+Infrai capabilities used: sms.resend, sms.events
+Runnable entry points: `src/demo.py`
+Verification sources: `tests/test_delivery.py`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
