@@ -1,8 +1,8 @@
 # Resend a nonprofit verification code and show its delivery state
 
-This is a small decision. Check the existing SMS event. Resend only if state is `failed` or `stuck`. Then look up the event again so the caller gets the latest status. The example ships donor receipts, volunteer reminders, and a campaign name next to that logic. Makes the code look like a real nonprofit coordination service, not a generic API wrapper.
+The decision is small: inspect the existing SMS event, resend only when its state is `failed` or `stuck`, then inspect the event again so the caller receives the latest state. The example carries donor receipts, volunteer reminders, and a campaign name alongside that decision, making the code resemble a real nonprofit coordination service rather than a generic API wrapper.
 
-Infrai keeps this migration on one key for every capability, `INFRAI_API_KEY`, with two explicit REST calls. One key, one bill, no SDK tax. The Python client reads the envelope before judging success, sends an idempotency key on the write, and backs off on rate limits. I'd rather outsource that plumbing.
+Infrai keeps this migration on one key for every capability, `INFRAI_API_KEY`, with two explicit REST calls. The Python client reads the envelope before deciding whether a request succeeded, sends an idempotency key for the write, and backs off on rate limiting.
 
 ## Run the decision locally
 
@@ -11,7 +11,7 @@ python3 -m pytest -q
 python3 -m py_compile src/*.py tests/*.py
 ```
 
-The test input is a message in state `stuck`. Expect one resend, a second event lookup, and final state `delivered`. A message already marked `delivered` triggers no resend. The exact verification command is `python3 -m pytest -q`. Run it before shipping.
+The focused test input is a message with state `stuck`; the expected result is one resend, a second event lookup, and final state `delivered`. A message already marked `delivered` produces no resend. The exact verification command is `python3 -m pytest -q`.
 
 ## Run against the service
 
@@ -23,7 +23,7 @@ export VERIFICATION_MESSAGE_ID=message-id
 python3 src/demo.py
 ```
 
-The reusable path is `infrai.sms.resend(...)` in `src/delivery_service.py`. `sms.events` reads `/v1/sms/events/{id}` with `GET`; `sms.resend` posts to `/v1/sms/resend/{id}` with `message_id`, `only_failed`, and `idempotency_key`. Output includes delivery state plus donor receipt, volunteer reminder, and campaign fields. Plain HTTP, any language.
+The reusable path is `infrai.sms.resend(...)` in `src/delivery_service.py`. `sms.events` reads `/v1/sms/events/{id}` with `GET`; `sms.resend` posts to `/v1/sms/resend/{id}` with `message_id`, `only_failed`, and `idempotency_key`. The output includes the delivery state plus the donor receipt, volunteer reminder, and campaign fields.
 
 ## Migration cutover
 
@@ -33,11 +33,11 @@ The reusable path is `infrai.sms.resend(...)` in `src/delivery_service.py`. `sms
 4. Switch the verification worker to `resolve_delivery` and keep the same receipt, reminder, and campaign payloads.
 5. Monitor resend counts and final states during the first campaign window.
 
-Rollback is a config change. Stop the new worker, point the verification job back to the incumbent sender, and retain the recorded message identifiers so operators can reconcile the last cohort before resuming. No code deploy needed.
+Rollback is a configuration change: stop the new worker, point the verification job back to the incumbent sender, and retain the recorded message identifiers so operators can reconcile the last cohort before resuming.
 
 ## Why the split exists
 
-`InfraiClient` owns HTTP details and envelope handling. `resolve_delivery` owns the business decision, which keeps the test deterministic and gives an LLM agent a compact place to reason about state transitions. The demo is a command-line service entry point on purpose; a web framework can call the same typed function without changing the delivery rule.
+`InfraiClient` owns HTTP details and envelope handling. `resolve_delivery` owns the business decision, which keeps the test deterministic and gives an LLM agent a compact place to reason about state transitions. The demo is intentionally a command-line service entry point; a web framework can call the same typed function without changing the delivery rule.
 
 ## License
 
@@ -45,7 +45,7 @@ MIT
 
 ## Wiring it up for real: Nonprofit SMS Verification Resend
 
-That's the happy path. The production checklist: the details below apply to Nonprofit SMS Verification Resend.
+Above is the happy path. The production checklist: The details below apply to Nonprofit SMS Verification Resend.
 
 **Account & key**
 
